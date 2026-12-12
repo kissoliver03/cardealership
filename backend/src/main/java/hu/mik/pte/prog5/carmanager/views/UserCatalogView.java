@@ -238,15 +238,31 @@ public class UserCatalogView extends VerticalLayout implements HasDynamicTitle {
         };
 
         fromDatePicker.addValueChangeListener(e -> {
-            if (e.getValue() != null) {
-                toDatePicker.setMin(e.getValue());
-                if (toDatePicker.getValue() != null && toDatePicker.getValue().isBefore(e.getValue())) {
-                    toDatePicker.setValue(e.getValue());
+            LocalDate newFrom = e.getValue();
+            if (newFrom != null) {
+                if (newFrom.isBefore(today)) {
+                    fromDatePicker.setValue(today);
+                    return;
+                }
+                if (toDatePicker.getValue() != null && toDatePicker.getValue().isBefore(newFrom)) {
+                    toDatePicker.setValue(newFrom);
                 }
             }
             updateEstimate.run();
         });
-        toDatePicker.addValueChangeListener(e -> updateEstimate.run());
+        toDatePicker.addValueChangeListener(e -> {
+            LocalDate newTo = e.getValue();
+            if (newTo != null) {
+                if (newTo.isBefore(today)) {
+                    toDatePicker.setValue(today);
+                    return;
+                }
+                if (fromDatePicker.getValue() != null && newTo.isBefore(fromDatePicker.getValue())) {
+                    fromDatePicker.setValue(newTo);
+                }
+            }
+            updateEstimate.run();
+        });
 
         Button checkButton = new Button(getTranslation("user.booking.checkAvailability"), e -> updateEstimate.run());
 
