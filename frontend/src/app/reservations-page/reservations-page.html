@@ -1,0 +1,80 @@
+@if (!auth.currentUser()) {
+  <p class="notice">
+    {{ i18n.t('reservations.loginRequired') }}
+    <a routerLink="/login">{{ i18n.t('nav.login') }}</a>
+  </p>
+} @else {
+  <section>
+    <h2>{{ i18n.t('reservations.upcoming') }}</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>{{ i18n.t('reservations.car') }}</th>
+          <th>{{ i18n.t('reservations.fromDate') }}</th>
+          <th>{{ i18n.t('reservations.toDate') }}</th>
+          <th>{{ i18n.t('reservations.estimatedFee') }}</th>
+          <th>{{ i18n.t('cars.actions') }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (res of reservations(); track res.id) {
+          <tr>
+            <td>{{ res.carName }} ({{ res.licensePlate }})</td>
+            <td>{{ res.fromDate }}</td>
+            <td>{{ res.toDate }}</td>
+            <td>{{ res.estimatedFee | number: '1.0-0' }} {{ i18n.t('app.currency') }}</td>
+            <td>
+              <button type="button" class="danger" (click)="cancel(res)">
+                {{ i18n.t('reservations.cancel') }}
+              </button>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="5">{{ i18n.t('reservations.empty') }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>{{ i18n.t('reservations.rentals') }}</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>{{ i18n.t('reservations.car') }}</th>
+          <th>{{ i18n.t('reservations.fromDate') }}</th>
+          <th>{{ i18n.t('reservations.toDate') }}</th>
+          <th>{{ i18n.t('reservations.returnDate') }}</th>
+          <th>{{ i18n.t('reservations.fee') }}</th>
+          <th>{{ i18n.t('reservations.status') }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (rental of rentals(); track rental.id) {
+          <tr>
+            <td>{{ rental.carName }} ({{ rental.licensePlate }})</td>
+            <td>{{ rental.fromDate }}</td>
+            <td>{{ rental.toDate }}</td>
+            <td>{{ rental.returnDate ?? '-' }}</td>
+            <td>
+              @if (rental.rentalFee != null) {
+                {{ rental.rentalFee | number: '1.0-0' }} {{ i18n.t('app.currency') }}
+              } @else {
+                -
+              }
+            </td>
+            <td>
+              {{ rental.active ? i18n.t('reservations.status.active') : i18n.t('reservations.status.closed') }}
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="6">{{ i18n.t('reservations.rentalsEmpty') }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </section>
+}

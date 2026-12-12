@@ -1,0 +1,26 @@
+<header class="top-header">
+  <div class="header-left">
+    <a class="brand" routerLink="/cars">{{ i18n.t('app.title') }}</a>
+    <nav class="nav-links">
+      <a class="nav-btn" routerLink="/cars" routerLinkActive="active">{{ i18n.t('nav.cars') }}</a>
+      <a class="nav-btn" routerLink="/reservations" routerLinkActive="active">{{ i18n.t('nav.reservations') }}</a>
+    </nav>
+  </div>
+  <div class="header-right">
+    <select [value]="i18n.lang()" (change)="onLangChange($event)">
+      <option value="hu">Magyar</option>
+      <option value="en">English</option>
+    </select>
+    @if (auth.currentUser(); as user) {
+      <span class="username">{{ user.username }}</span>
+      <button type="button" class="secondary header-btn" (click)="logout()">
+        {{ i18n.t('nav.logout') }}
+      </button>
+    } @else {
+      <a class="nav-btn primary" routerLink="/login">{{ i18n.t('nav.login') }}</a>
+    }
+  </div>
+</header>
+<main>
+  <router-outlet />
+</main>

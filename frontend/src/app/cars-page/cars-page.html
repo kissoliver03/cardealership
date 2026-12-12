@@ -1,0 +1,61 @@
+<section class="filter-bar">
+  <input
+    type="text"
+    [placeholder]="i18n.t('cars.searchPlaceholder')"
+    [value]="searchQuery()"
+    (input)="onSearch($event)"
+  />
+  <select [value]="selectedCategoryId() ?? ''" (change)="onCategoryChange($event)">
+    <option value="">{{ i18n.t('cars.allCategories') }}</option>
+    @for (category of categories(); track category.id) {
+      <option [value]="category.id">{{ i18n.categoryName(category.name) }}</option>
+    }
+  </select>
+  <button type="button" class="secondary" (click)="resetFilters()">
+    {{ i18n.t('cars.reset') }}
+  </button>
+</section>
+
+@if (notice(); as message) {
+  <p class="notice">{{ message }}</p>
+}
+
+@if (detailsCar(); as car) {
+  <section>
+    <h2>{{ i18n.t('details.title') }}: {{ car.manufacturer }} {{ car.model }}</h2>
+    <dl class="details-grid">
+      <dt>{{ i18n.t('cars.licensePlate') }}</dt>
+      <dd>{{ car.licensePlate }}</dd>
+      <dt>{{ i18n.t('cars.category') }}</dt>
+      <dd>{{ i18n.categoryName(car.categoryName) }}</dd>
+      <dt>{{ i18n.t('cars.dailyFee') }}</dt>
+      <dd>{{ car.dailyFee | number: '1.0-0' }} {{ i18n.t('app.dailyFeeUnit') }}</dd>
+      <dt>{{ i18n.t('cars.mileage') }}</dt>
+      <dd>{{ car.mileage | number: '1.0-0' }} km</dd>
+      <dt>{{ i18n.t('details.status') }}</dt>
+      <dd>{{ i18n.statusName(car.status) }}</dd>
+    </dl>
+    <div>
+      <button type="button" (click)="startBooking(car)">{{ i18n.t('cars.book') }}</button>
+      <button type="button" class="secondary" (click)="detailsCar.set(null)">
+        {{ i18n.t('details.close') }}
+      </button>
+    </div>
+  </section>
+}
+
+@if (bookingCar(); as car) {
+  <app-booking-form
+    [car]="car"
+    [user]="auth.currentUser()"
+    (booked)="onBooked($event)"
+    (cancel)="bookingCar.set(null)"
+  />
+}
+
+<app-car-list
+  [cars]="filteredCars()"
+  [selectedId]="bookingCar()?.id ?? detailsCar()?.id ?? null"
+  (details)="showDetails($event)"
+  (book)="startBooking($event)"
+/>

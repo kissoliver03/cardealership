@@ -1,0 +1,17 @@
+<section class="login-box">
+  <h2>{{ i18n.t('login.title') }}</h2>
+  <form [formGroup]="form" (ngSubmit)="submit()">
+    <div class="field">
+      <label for="username">{{ i18n.t('login.username') }}</label>
+      <input id="username" type="text" formControlName="username" />
+    </div>
+    <div class="field">
+      <label for="password">{{ i18n.t('login.password') }}</label>
+      <input id="password" type="password" formControlName="password" />
+    </div>
+    @if (error()) {
+      <p class="error">{{ i18n.t('login.error') }}</p>
+    }
+    <button type="submit">{{ i18n.t('login.submit') }}</button>
+  </form>
+</section>

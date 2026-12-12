@@ -1,0 +1,64 @@
+<section>
+  <h2>{{ i18n.t('booking.title') }}: {{ car().manufacturer }} {{ car().model }} ({{ car().licensePlate }})</h2>
+  <p>
+    {{ i18n.categoryName(car().categoryName) }} |
+    {{ car().dailyFee | number: '1.0-0' }} {{ i18n.t('app.dailyFeeUnit') }}
+  </p>
+
+  @if (!user()) {
+    <p class="notice">
+      {{ i18n.t('booking.loginRequired') }}
+      <a routerLink="/login">{{ i18n.t('nav.login') }}</a>
+    </p>
+  } @else if (!user()?.customerId) {
+    <p class="notice">{{ i18n.t('booking.noCustomer') }}</p>
+  } @else {
+    <form [formGroup]="form" (ngSubmit)="submit()">
+      <div class="form-row">
+        <div>
+          <label for="fromDate">{{ i18n.t('booking.fromDate') }}</label>
+          <input id="fromDate" type="date" formControlName="fromDate" [min]="today" (change)="onFromDateChange()" />
+        </div>
+        <div>
+          <label for="toDate">{{ i18n.t('booking.toDate') }}</label>
+          <input id="toDate" type="date" formControlName="toDate" [min]="today" (change)="onToDateChange()" />
+        </div>
+      </div>
+
+      @if (availability(); as avail) {
+        <div class="summary-box">
+          <p [class.available-text]="avail.available" [class.error]="!avail.available">
+            {{ avail.available ? i18n.t('booking.available') : i18n.t('booking.unavailable') }}
+          </p>
+          <p>{{ isFutureBooking() ? i18n.t('booking.type.future') : i18n.t('booking.type.immediate') }}</p>
+          <p>
+            <strong>
+              {{ i18n.t('booking.estimatedFee') }}:
+              {{ avail.estimatedFee | number: '1.0-0' }} {{ i18n.t('app.currency') }}
+              ({{ avail.days }} {{ i18n.t('booking.days') }})
+            </strong>
+            @if (avail.vipDiscountApplied) {
+              <span> ({{ i18n.t('booking.vipDiscount') }})</span>
+            }
+          </p>
+        </div>
+      }
+
+      @if (errorMessage(); as error) {
+        <p class="error">{{ error }}</p>
+      }
+
+      <div>
+        <button type="button" class="secondary" (click)="checkAvailability()">
+          {{ i18n.t('booking.check') }}
+        </button>
+        <button type="submit" [disabled]="submitting() || !availability()?.available">
+          {{ i18n.t('booking.submit') }}
+        </button>
+        <button type="button" class="secondary" (click)="cancel.emit()">
+          {{ i18n.t('booking.cancel') }}
+        </button>
+      </div>
+    </form>
+  }
+</section>

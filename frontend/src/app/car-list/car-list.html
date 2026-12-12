@@ -1,0 +1,37 @@
+<section>
+  <table>
+    <thead>
+      <tr>
+        <th>{{ i18n.t('cars.licensePlate') }}</th>
+        <th>{{ i18n.t('cars.makeModel') }}</th>
+        <th>{{ i18n.t('cars.category') }}</th>
+        <th>{{ i18n.t('cars.dailyFee') }}</th>
+        <th>{{ i18n.t('cars.mileage') }}</th>
+        <th>{{ i18n.t('cars.actions') }}</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (car of cars(); track car.id) {
+        <tr [class.selected]="car.id === selectedId()">
+          <td>{{ car.licensePlate }}</td>
+          <td>{{ car.manufacturer }} {{ car.model }}</td>
+          <td>{{ i18n.categoryName(car.categoryName) }}</td>
+          <td>{{ car.dailyFee | number: '1.0-0' }}</td>
+          <td>{{ car.mileage | number: '1.0-0' }} km</td>
+          <td>
+            <button type="button" class="secondary" (click)="details.emit(car)">
+              {{ i18n.t('cars.details') }}
+            </button>
+            <button type="button" (click)="book.emit(car)">
+              {{ i18n.t('cars.book') }}
+            </button>
+          </td>
+        </tr>
+      } @empty {
+        <tr>
+          <td colspan="6">{{ i18n.t('cars.empty') }}</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</section>
