@@ -49,6 +49,25 @@ CREATE TABLE IF NOT EXISTS service_log (
     service_fee NUMERIC(10, 2) NOT NULL
 );
 
+CREATE TABLE IF NOT EXISTS role (
+    role_id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    role_name VARCHAR(50) NOT NULL UNIQUE
+);
+
+CREATE TABLE IF NOT EXISTS app_user (
+    user_id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    username VARCHAR(100) NOT NULL UNIQUE,
+    password VARCHAR(255) NOT NULL,
+    enabled BOOLEAN NOT NULL DEFAULT TRUE,
+    customer_id BIGINT REFERENCES customer(customer_id) ON DELETE SET NULL
+);
+
+CREATE TABLE IF NOT EXISTS user_role (
+    user_id BIGINT NOT NULL REFERENCES app_user(user_id) ON DELETE CASCADE,
+    role_id BIGINT NOT NULL REFERENCES role(role_id) ON DELETE CASCADE,
+    PRIMARY KEY (user_id, role_id)
+);
+
 INSERT INTO category (category_name, daily_fee) VALUES
 ('Sedan', 5000.00),
 ('Kombi', 10000.00),
@@ -97,3 +116,18 @@ INSERT INTO rental (car_id, customer_id, from_date, to_date, return_date, rental
 
 INSERT INTO service_log (car_id, from_date, to_date, service_description, service_fee) VALUES
 (4, CURRENT_DATE - INTERVAL '1 day', CURRENT_DATE + INTERVAL '4 day', 'Olajcsere és fékbetét javítás', 45000.00);
+
+INSERT INTO role (role_name) VALUES
+('ROLE_ADMIN'),
+('ROLE_USER');
+
+INSERT INTO app_user (username, password, enabled, customer_id) VALUES
+('admin', '$2a$10$DcpOPrsdcKwJwL6Xl2qmVuGdLBNL8v5JLxtqi1It3B1Ytv0Jl0XKW', TRUE, NULL),
+('user', '$2a$10$hA.S.m.ImTTXarL7s0bU7.jzdkMHMOvxosZ3rwH0G/N5SFtv0xpCS', TRUE, 1),
+('kisspeter', '$2a$10$hA.S.m.ImTTXarL7s0bU7.jzdkMHMOvxosZ3rwH0G/N5SFtv0xpCS', TRUE, 2);
+
+INSERT INTO user_role (user_id, role_id) VALUES
+(1, 1),
+(1, 2),
+(2, 2),
+(3, 2);
