@@ -14,18 +14,18 @@ import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.data.value.ValueChangeMode;
 import com.vaadin.flow.router.HasDynamicTitle;
 import com.vaadin.flow.router.Route;
-import com.vaadin.flow.router.RouteAlias;
 import hu.mik.pte.prog5.carmanager.model.Car;
 import hu.mik.pte.prog5.carmanager.model.CarStatus;
 import hu.mik.pte.prog5.carmanager.model.Category;
 import hu.mik.pte.prog5.carmanager.service.CarService;
 import hu.mik.pte.prog5.carmanager.service.CategoryService;
 import hu.mik.pte.prog5.carmanager.views.layout.MainLayout;
+import jakarta.annotation.security.RolesAllowed;
 
 import java.util.List;
 
 @Route(value = "cars", layout = MainLayout.class)
-@RouteAlias(value = "", layout = MainLayout.class)
+@RolesAllowed("ADMIN")
 public class CarListView extends VerticalLayout implements HasDynamicTitle {
 
     private final CarService carService;

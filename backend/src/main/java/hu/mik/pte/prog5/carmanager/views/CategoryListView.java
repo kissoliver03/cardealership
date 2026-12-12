@@ -17,10 +17,12 @@ import com.vaadin.flow.router.Route;
 import hu.mik.pte.prog5.carmanager.model.Category;
 import hu.mik.pte.prog5.carmanager.service.CategoryService;
 import hu.mik.pte.prog5.carmanager.views.layout.MainLayout;
+import jakarta.annotation.security.RolesAllowed;
 
 import java.util.List;
 
 @Route(value = "categories", layout = MainLayout.class)
+@RolesAllowed("ADMIN")
 public class CategoryListView extends VerticalLayout implements HasDynamicTitle {
 
     private final CategoryService categoryService;

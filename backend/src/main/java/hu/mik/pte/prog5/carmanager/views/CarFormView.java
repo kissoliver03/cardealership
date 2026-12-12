@@ -23,11 +23,13 @@ import hu.mik.pte.prog5.carmanager.model.Category;
 import hu.mik.pte.prog5.carmanager.service.CarService;
 import hu.mik.pte.prog5.carmanager.service.CategoryService;
 import hu.mik.pte.prog5.carmanager.views.layout.MainLayout;
+import jakarta.annotation.security.RolesAllowed;
 
 import java.util.List;
 
 @Route(value = "cars/new", layout = MainLayout.class)
 @RouteAlias(value = "cars/:id/edit", layout = MainLayout.class)
+@RolesAllowed("ADMIN")
 public class CarFormView extends VerticalLayout implements BeforeEnterObserver, HasDynamicTitle {
 
     private final CarService carService;

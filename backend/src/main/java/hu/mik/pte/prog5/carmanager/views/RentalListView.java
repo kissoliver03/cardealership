@@ -16,11 +16,13 @@ import com.vaadin.flow.router.Route;
 import hu.mik.pte.prog5.carmanager.model.Rental;
 import hu.mik.pte.prog5.carmanager.service.RentalService;
 import hu.mik.pte.prog5.carmanager.views.layout.MainLayout;
+import jakarta.annotation.security.RolesAllowed;
 
 import java.time.LocalDate;
 import java.util.List;
 
 @Route(value = "rentals", layout = MainLayout.class)
+@RolesAllowed("ADMIN")
 public class RentalListView extends VerticalLayout implements HasDynamicTitle {
 
     private final RentalService rentalService;
