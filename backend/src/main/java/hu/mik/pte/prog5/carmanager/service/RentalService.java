@@ -7,6 +7,7 @@ import hu.mik.pte.prog5.carmanager.model.Rental;
 import hu.mik.pte.prog5.carmanager.repository.CarRepository;
 import hu.mik.pte.prog5.carmanager.repository.CustomerRepository;
 import hu.mik.pte.prog5.carmanager.repository.RentalRepository;
+import hu.mik.pte.prog5.carmanager.repository.ReserveRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -20,13 +21,16 @@ import java.util.List;
 public class RentalService {
 
     private final RentalRepository rentalRepository;
+    private final ReserveRepository reserveRepository;
     private final CarRepository carRepository;
     private final CustomerRepository customerRepository;
 
     public RentalService(RentalRepository rentalRepository,
+                         ReserveRepository reserveRepository,
                          CarRepository carRepository,
                          CustomerRepository customerRepository) {
         this.rentalRepository = rentalRepository;
+        this.reserveRepository = reserveRepository;
         this.carRepository = carRepository;
         this.customerRepository = customerRepository;
     }
@@ -51,7 +55,8 @@ public class RentalService {
         if (fromDate.isAfter(toDate)) {
             throw new IllegalArgumentException("A kezdő dátum nem lehet későbbi a záró dátumnál.");
         }
-        return !rentalRepository.hasConflictingRental(carId, fromDate, toDate);
+        return !rentalRepository.hasConflictingRental(carId, fromDate, toDate)
+                && !reserveRepository.hasConflictingReserve(carId, fromDate, toDate);
     }
 
     public BigDecimal calculateEstimatedFee(Long carId, Long customerId, LocalDate fromDate, LocalDate toDate) {
@@ -86,7 +91,8 @@ public class RentalService {
             throw new IllegalArgumentException("A kezdő dátum nem lehet későbbi a záró dátumnál.");
         }
 
-        if (rentalRepository.hasConflictingRental(carId, fromDate, toDate)) {
+        if (rentalRepository.hasConflictingRental(carId, fromDate, toDate)
+                || reserveRepository.hasConflictingReserve(carId, fromDate, toDate)) {
             throw new IllegalStateException("Az autó már foglalt erre az időszakra.");
         }
 

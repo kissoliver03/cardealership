@@ -15,6 +15,7 @@ import com.vaadin.flow.server.auth.AnonymousAllowed;
 import com.vaadin.flow.spring.security.AuthenticationContext;
 import hu.mik.pte.prog5.carmanager.views.CarListView;
 import hu.mik.pte.prog5.carmanager.views.CategoryListView;
+import hu.mik.pte.prog5.carmanager.views.MyReservationsView;
 import hu.mik.pte.prog5.carmanager.views.RentalListView;
 import hu.mik.pte.prog5.carmanager.views.UserCatalogView;
 
@@ -72,7 +73,8 @@ public class MainLayout extends VerticalLayout implements RouterLayout {
             bar.add(carsButton, rentalsButton, categoriesButton);
         } else if (this.authenticationContext.isAuthenticated()) {
             Button browseButton = new Button(getTranslation("nav.browse"), e -> UI.getCurrent().navigate(UserCatalogView.class));
-            bar.add(browseButton);
+            Button myReservationsButton = new Button(getTranslation("nav.myReservations"), e -> UI.getCurrent().navigate(MyReservationsView.class));
+            bar.add(browseButton, myReservationsButton);
         }
 
         Div spacer = new Div();
