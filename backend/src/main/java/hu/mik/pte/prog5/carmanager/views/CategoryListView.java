@@ -67,8 +67,8 @@ public class CategoryListView extends VerticalLayout implements HasDynamicTitle 
                 .setHeader(getTranslation("category.name"))
                 .setAutoWidth(true);
 
-        this.grid.addColumn(category -> category.getDailyFee() != null ? category.getDailyFee() + " " + getTranslation("app.dailyFeeUnit") : "-")
-                .setHeader(getTranslation("category.dailyFee"))
+        this.grid.addColumn(category -> category.getDailyFee() != null ? String.format("%,.0f", category.getDailyFee()) : "-")
+                .setHeader(getTranslation("category.dailyFee") + " (" + getTranslation("app.dailyFeeUnit") + ")")
                 .setAutoWidth(true);
 
         this.grid.addComponentColumn(this::createActions)

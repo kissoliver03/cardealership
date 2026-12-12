@@ -15,6 +15,7 @@ import com.vaadin.flow.server.auth.AnonymousAllowed;
 import com.vaadin.flow.spring.security.AuthenticationContext;
 import hu.mik.pte.prog5.carmanager.views.CarListView;
 import hu.mik.pte.prog5.carmanager.views.CategoryListView;
+import hu.mik.pte.prog5.carmanager.views.CustomerListView;
 import hu.mik.pte.prog5.carmanager.views.MyReservationsView;
 import hu.mik.pte.prog5.carmanager.views.RentalListView;
 import hu.mik.pte.prog5.carmanager.views.ServiceLogView;
@@ -32,8 +33,10 @@ public class MainLayout extends VerticalLayout implements RouterLayout {
         this.authenticationContext = authenticationContext;
 
         this.setSizeFull();
-        this.setMaxWidth("1100px");
-        this.getStyle().set("margin", "0 auto");
+        this.setMaxWidth("1440px");
+        this.getStyle()
+                .set("margin", "0 auto")
+                .set("box-sizing", "border-box");
 
         this.content.setWidthFull();
         this.add(this.createHeader(), this.content);
@@ -72,7 +75,8 @@ public class MainLayout extends VerticalLayout implements RouterLayout {
             Button rentalsButton = new Button(getTranslation("nav.rentals"), e -> UI.getCurrent().navigate(RentalListView.class));
             Button categoriesButton = new Button(getTranslation("nav.categories"), e -> UI.getCurrent().navigate(CategoryListView.class));
             Button servicesButton = new Button(getTranslation("nav.services"), e -> UI.getCurrent().navigate(ServiceLogView.class));
-            bar.add(carsButton, rentalsButton, categoriesButton, servicesButton);
+            Button customersButton = new Button(getTranslation("nav.customers"), e -> UI.getCurrent().navigate(CustomerListView.class));
+            bar.add(carsButton, rentalsButton, categoriesButton, servicesButton, customersButton);
         } else if (this.authenticationContext.isAuthenticated()) {
             Button browseButton = new Button(getTranslation("nav.browse"), e -> UI.getCurrent().navigate(UserCatalogView.class));
             Button myReservationsButton = new Button(getTranslation("nav.myReservations"), e -> UI.getCurrent().navigate(MyReservationsView.class));

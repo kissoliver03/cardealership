@@ -4,6 +4,7 @@ import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.confirmdialog.ConfirmDialog;
 import com.vaadin.flow.component.grid.Grid;
+import com.vaadin.flow.component.grid.GridVariant;
 import com.vaadin.flow.component.html.H3;
 import com.vaadin.flow.component.html.H4;
 import com.vaadin.flow.component.html.Span;
@@ -80,37 +81,43 @@ public class RentalListView extends VerticalLayout implements HasDynamicTitle {
 
         H4 reservesHeading = new H4(getTranslation("rental.admin.reservesTitle"));
 
+        this.reserveGrid.setWidthFull();
+        this.reserveGrid.addThemeVariants(GridVariant.LUMO_ROW_STRIPES, GridVariant.LUMO_COMPACT);
+
         this.reserveGrid.addColumn(reserve -> {
             String name = reserve.getCustomer().getFullName();
             if (Boolean.TRUE.equals(reserve.getCustomer().getIsRegularCustomer())) {
                 name += " (VIP)";
             }
             return name;
-        }).setHeader(getTranslation("rental.customer")).setAutoWidth(true);
+        }).setHeader(getTranslation("rental.customer")).setFlexGrow(2);
 
         this.reserveGrid.addColumn(reserve -> reserve.getCar().getCarManufacturer() + " " +
                 reserve.getCar().getCarModel() + " (" + reserve.getCar().getLicensePlate() + ")")
-                .setHeader(getTranslation("rental.car")).setAutoWidth(true);
+                .setHeader(getTranslation("rental.car")).setFlexGrow(3);
 
         this.reserveGrid.addColumn(Reserve::getFromDate)
-                .setHeader(getTranslation("rental.fromDate")).setAutoWidth(true);
+                .setHeader(getTranslation("rental.fromDate")).setWidth("120px").setFlexGrow(0);
 
         this.reserveGrid.addColumn(Reserve::getToDate)
-                .setHeader(getTranslation("rental.toDate")).setAutoWidth(true);
+                .setHeader(getTranslation("rental.toDate")).setWidth("195px").setFlexGrow(0);
 
         this.reserveGrid.addColumn(this::formatReserveEstimatedFee)
-                .setHeader(getTranslation("user.reservations.estimatedFee")).setAutoWidth(true);
+                .setHeader(getTranslation("user.reservations.estimatedFee")).setWidth("125px").setFlexGrow(0);
 
         this.reserveGrid.addComponentColumn(this::createReserveStatusBadge)
-                .setHeader(getTranslation("rental.status")).setAutoWidth(true);
+                .setHeader(getTranslation("rental.status")).setWidth("110px").setFlexGrow(0);
 
         this.reserveGrid.addComponentColumn(this::createReserveActions)
-                .setHeader(getTranslation("rental.actions")).setAutoWidth(true);
+                .setHeader(getTranslation("rental.actions")).setWidth("145px").setFlexGrow(0);
 
         this.reserveGrid.setEmptyStateText(getTranslation("rental.admin.reservesEmpty"));
         this.reserveGrid.setAllRowsVisible(true);
 
         H4 rentalsHeading = new H4(getTranslation("rental.admin.rentalsTitle"));
+
+        this.grid.setWidthFull();
+        this.grid.addThemeVariants(GridVariant.LUMO_ROW_STRIPES, GridVariant.LUMO_COMPACT);
 
         this.grid.addColumn(rental -> {
             String name = rental.getCustomer().getFullName();
@@ -118,30 +125,30 @@ public class RentalListView extends VerticalLayout implements HasDynamicTitle {
                 name += " (VIP)";
             }
             return name;
-        }).setHeader(getTranslation("rental.customer")).setAutoWidth(true);
+        }).setHeader(getTranslation("rental.customer")).setFlexGrow(2);
 
         this.grid.addColumn(rental -> rental.getCar().getCarManufacturer() + " " +
                 rental.getCar().getCarModel() + " (" + rental.getCar().getLicensePlate() + ")")
-                .setHeader(getTranslation("rental.car")).setAutoWidth(true);
+                .setHeader(getTranslation("rental.car")).setFlexGrow(3);
 
         this.grid.addColumn(Rental::getFromDate)
-                .setHeader(getTranslation("rental.fromDate")).setAutoWidth(true);
+                .setHeader(getTranslation("rental.fromDate")).setWidth("115px").setFlexGrow(0);
 
         this.grid.addColumn(Rental::getToDate)
-                .setHeader(getTranslation("rental.toDate")).setAutoWidth(true);
+                .setHeader(getTranslation("rental.toDate")).setWidth("195px").setFlexGrow(0);
 
         this.grid.addColumn(rental -> rental.getReturnDate() != null ? rental.getReturnDate().toString() : "-")
-                .setHeader(getTranslation("rental.returnDate")).setAutoWidth(true);
+                .setHeader(getTranslation("rental.returnDate")).setWidth("195px").setFlexGrow(0);
 
         this.grid.addColumn(rental -> rental.getRentalFee() != null ?
                 String.format("%,.0f %s", rental.getRentalFee(), getTranslation("app.currency")) : "-")
-                .setHeader(getTranslation("rental.fee")).setAutoWidth(true);
+                .setHeader(getTranslation("rental.fee")).setWidth("115px").setFlexGrow(0);
 
         this.grid.addComponentColumn(this::createStatusBadge)
-                .setHeader(getTranslation("rental.status")).setAutoWidth(true);
+                .setHeader(getTranslation("rental.status")).setWidth("100px").setFlexGrow(0);
 
         this.grid.addComponentColumn(this::createActions)
-                .setHeader(getTranslation("rental.actions")).setAutoWidth(true);
+                .setHeader(getTranslation("rental.actions")).setWidth("130px").setFlexGrow(0);
 
         this.grid.setEmptyStateText(getTranslation("rental.empty"));
         this.grid.setAllRowsVisible(true);
