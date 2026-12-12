@@ -33,6 +33,10 @@ public class ReserveService {
         this.customerRepository = customerRepository;
     }
 
+    public List<Reserve> listAll() {
+        return reserveRepository.findAllByOrderByFromDateAsc();
+    }
+
     public List<Reserve> listByCustomer(Long customerId) {
         return reserveRepository.findByCustomerCustomerIdOrderByFromDateAsc(customerId);
     }
@@ -66,11 +70,23 @@ public class ReserveService {
         }
 
         Reserve reserve = new Reserve(customer, car, fromDate, toDate);
-        if (car.getStatus() == CarStatus.AVAILABLE) {
-            car.setStatus(CarStatus.RESERVED);
+        return reserveRepository.save(reserve);
+    }
+
+    @Transactional
+    public void cancelReservationByAdmin(Long reserveId) {
+        Reserve reserve = reserveRepository.findById(reserveId)
+                .orElseThrow(() -> new IllegalArgumentException("A foglalás nem található."));
+        Car car = reserve.getCar();
+        reserveRepository.delete(reserve);
+        reserveRepository.flush();
+
+        boolean hasActiveRental = rentalRepository.findFirstByCarCarIdAndReturnDateIsNull(car.getCarId()).isPresent();
+        boolean hasOtherReserve = reserveRepository.existsByCarCarId(car.getCarId());
+        if (!hasActiveRental && !hasOtherReserve && car.getStatus() == CarStatus.RESERVED) {
+            car.setStatus(CarStatus.AVAILABLE);
             carRepository.save(car);
         }
-        return reserveRepository.save(reserve);
     }
 
     @Transactional

@@ -12,6 +12,8 @@ import java.util.List;
 @Repository
 public interface ReserveRepository extends JpaRepository<Reserve, Long> {
 
+    List<Reserve> findAllByOrderByFromDateAsc();
+
     List<Reserve> findByCustomerCustomerIdOrderByFromDateAsc(Long customerId);
 
     boolean existsByCarCarId(Long carId);

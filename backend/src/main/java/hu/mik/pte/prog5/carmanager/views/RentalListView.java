@@ -5,6 +5,7 @@ import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.confirmdialog.ConfirmDialog;
 import com.vaadin.flow.component.grid.Grid;
 import com.vaadin.flow.component.html.H3;
+import com.vaadin.flow.component.html.H4;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
@@ -14,10 +15,13 @@ import com.vaadin.flow.data.value.ValueChangeMode;
 import com.vaadin.flow.router.HasDynamicTitle;
 import com.vaadin.flow.router.Route;
 import hu.mik.pte.prog5.carmanager.model.Rental;
+import hu.mik.pte.prog5.carmanager.model.Reserve;
 import hu.mik.pte.prog5.carmanager.service.RentalService;
+import hu.mik.pte.prog5.carmanager.service.ReserveService;
 import hu.mik.pte.prog5.carmanager.views.layout.MainLayout;
 import jakarta.annotation.security.RolesAllowed;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 
@@ -26,13 +30,17 @@ import java.util.List;
 public class RentalListView extends VerticalLayout implements HasDynamicTitle {
 
     private final RentalService rentalService;
+    private final ReserveService reserveService;
+
+    private final Grid<Reserve> reserveGrid = new Grid<>(Reserve.class, false);
     private final Grid<Rental> grid = new Grid<>(Rental.class, false);
 
     private final TextField searchField = new TextField();
     private final Select<String> statusFilter = new Select<>();
 
-    public RentalListView(RentalService rentalService) {
+    public RentalListView(RentalService rentalService, ReserveService reserveService) {
         this.rentalService = rentalService;
+        this.reserveService = reserveService;
 
         this.setSizeFull();
         this.setPadding(false);
@@ -70,6 +78,40 @@ public class RentalListView extends VerticalLayout implements HasDynamicTitle {
         filterBar.setAlignItems(Alignment.CENTER);
         filterBar.expand(this.searchField);
 
+        H4 reservesHeading = new H4(getTranslation("rental.admin.reservesTitle"));
+
+        this.reserveGrid.addColumn(reserve -> {
+            String name = reserve.getCustomer().getFullName();
+            if (Boolean.TRUE.equals(reserve.getCustomer().getIsRegularCustomer())) {
+                name += " (VIP)";
+            }
+            return name;
+        }).setHeader(getTranslation("rental.customer")).setAutoWidth(true);
+
+        this.reserveGrid.addColumn(reserve -> reserve.getCar().getCarManufacturer() + " " +
+                reserve.getCar().getCarModel() + " (" + reserve.getCar().getLicensePlate() + ")")
+                .setHeader(getTranslation("rental.car")).setAutoWidth(true);
+
+        this.reserveGrid.addColumn(Reserve::getFromDate)
+                .setHeader(getTranslation("rental.fromDate")).setAutoWidth(true);
+
+        this.reserveGrid.addColumn(Reserve::getToDate)
+                .setHeader(getTranslation("rental.toDate")).setAutoWidth(true);
+
+        this.reserveGrid.addColumn(this::formatReserveEstimatedFee)
+                .setHeader(getTranslation("user.reservations.estimatedFee")).setAutoWidth(true);
+
+        this.reserveGrid.addComponentColumn(this::createReserveStatusBadge)
+                .setHeader(getTranslation("rental.status")).setAutoWidth(true);
+
+        this.reserveGrid.addComponentColumn(this::createReserveActions)
+                .setHeader(getTranslation("rental.actions")).setAutoWidth(true);
+
+        this.reserveGrid.setEmptyStateText(getTranslation("rental.admin.reservesEmpty"));
+        this.reserveGrid.setAllRowsVisible(true);
+
+        H4 rentalsHeading = new H4(getTranslation("rental.admin.rentalsTitle"));
+
         this.grid.addColumn(rental -> {
             String name = rental.getCustomer().getFullName();
             if (Boolean.TRUE.equals(rental.getCustomer().getIsRegularCustomer())) {
@@ -102,9 +144,48 @@ public class RentalListView extends VerticalLayout implements HasDynamicTitle {
                 .setHeader(getTranslation("rental.actions")).setAutoWidth(true);
 
         this.grid.setEmptyStateText(getTranslation("rental.empty"));
+        this.grid.setAllRowsVisible(true);
 
-        this.add(topBar, filterBar, this.grid);
+        this.add(topBar, filterBar, reservesHeading, this.reserveGrid, rentalsHeading, this.grid);
         this.applyFilters();
+    }
+
+    private String formatReserveEstimatedFee(Reserve reserve) {
+        BigDecimal fee = this.rentalService.calculateEstimatedFee(
+                reserve.getCar().getCarId(),
+                reserve.getCustomer().getCustomerId(),
+                reserve.getFromDate(),
+                reserve.getToDate()
+        );
+        return String.format("%,.0f %s", fee, getTranslation("app.currency"));
+    }
+
+    private Span createReserveStatusBadge(Reserve reserve) {
+        Span badge = new Span(getTranslation("status.RESERVED"));
+        badge.getElement().getThemeList().add("badge contrast");
+        return badge;
+    }
+
+    private HorizontalLayout createReserveActions(Reserve reserve) {
+        Button cancelButton = new Button(getTranslation("user.reservations.cancel"), e -> {
+            ConfirmDialog dialog = new ConfirmDialog();
+            dialog.setHeader(getTranslation("user.reservations.cancel.header"));
+            dialog.setText(getTranslation("user.reservations.cancel.confirm", reserve.getCar().getLicensePlate()));
+
+            dialog.setCancelable(true);
+            dialog.setCancelText(getTranslation("car.cancel"));
+            dialog.setConfirmText(getTranslation("user.reservations.cancel"));
+            dialog.setConfirmButtonTheme("error primary");
+
+            dialog.addConfirmListener(ev -> {
+                this.reserveService.cancelReservationByAdmin(reserve.getReserveId());
+                this.applyFilters();
+            });
+
+            dialog.open();
+        });
+        cancelButton.addThemeVariants(ButtonVariant.LUMO_SMALL, ButtonVariant.LUMO_ERROR);
+        return new HorizontalLayout(cancelButton);
     }
 
     private Span createStatusBadge(Rental rental) {
@@ -135,7 +216,7 @@ public class RentalListView extends VerticalLayout implements HasDynamicTitle {
             dialog.setConfirmButtonTheme("primary");
 
             dialog.addConfirmListener(ev -> {
-                this.rentalService.returnCar(rental.getRentalId(), LocalDate.now());
+                this.rentalService.returnCar(rental.getCar().getCarId(), LocalDate.now());
                 this.applyFilters();
             });
 
@@ -150,7 +231,18 @@ public class RentalListView extends VerticalLayout implements HasDynamicTitle {
         String query = this.searchField.getValue() != null ? this.searchField.getValue().trim().toLowerCase() : "";
         String status = this.statusFilter.getValue();
 
-        List<Rental> filtered = this.rentalService.list().stream()
+        List<Reserve> filteredReserves = this.reserveService.listAll().stream()
+                .filter(r -> query.isEmpty() ||
+                        (r.getCustomer() != null && r.getCustomer().getFullName().toLowerCase().contains(query)) ||
+                        (r.getCar() != null && (
+                                (r.getCar().getLicensePlate() != null && r.getCar().getLicensePlate().toLowerCase().contains(query)) ||
+                                (r.getCar().getCarManufacturer() != null && r.getCar().getCarManufacturer().toLowerCase().contains(query)) ||
+                                (r.getCar().getCarModel() != null && r.getCar().getCarModel().toLowerCase().contains(query))
+                        )))
+                .toList();
+        this.reserveGrid.setItems(filteredReserves);
+
+        List<Rental> filteredRentals = this.rentalService.list().stream()
                 .filter(r -> query.isEmpty() ||
                         (r.getCustomer() != null && r.getCustomer().getFullName().toLowerCase().contains(query)) ||
                         (r.getCar() != null && (
@@ -168,7 +260,7 @@ public class RentalListView extends VerticalLayout implements HasDynamicTitle {
                 })
                 .toList();
 
-        this.grid.setItems(filtered);
+        this.grid.setItems(filteredRentals);
     }
 
     private void resetFilters() {
